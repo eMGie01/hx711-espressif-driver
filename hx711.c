@@ -89,7 +89,7 @@ hx711_Open(hx711_HandleTypeDef dev, gpio_num_t ioSck, gpio_num_t ioDout, uint8_t
 
     if (enableIsr)
     {
-        if (gpio_isr_handler_add(ioDout, hx711_ISR_, dev) != ESP_OK || gpio_intr_disable(ioDout) != ESP_OK)
+        if (gpio_isr_handler_add(ioDout, hx711_ISR_, dev) != ESP_OK || gpio_intr_enable(ioDout) != ESP_OK)
         {
 			hx711_Close(dev);
             return HX711_ERR_ISR;
