@@ -89,7 +89,7 @@ hx711_Open(hx711_HandleTypeDef dev, gpio_num_t ioSck, gpio_num_t ioDout, uint8_t
 
     if (enableIsr)
     {
-        if (gpio_isr_handler_add(ioDout, hx711_ISR_, dev) != ESP_OK || gpio_intr_enable(ioDout) != ESP_OK)
+        if (gpio_isr_handler_add(ioDout, hx711_ISR_, dev) != ESP_OK || gpio_intr_disable(ioDout) != ESP_OK)
         {
 			hx711_Close(dev);
             return HX711_ERR_ISR;
@@ -279,6 +279,26 @@ hx711_GetMode_(hx711_HandleTypeDef dev, uint8_t* mode)
 	return HX711_ERR_OK;
 }
 
+static hx711_StatusTypeDef
+hx711_IntrEn_(hx711_HandleTypeDef dev)
+{
+	if (gpio_intr_enable(dev->ioDout) != ESP_OK)
+	{
+		return HX711_ERR_ISR;
+	}
+	return HX711_ERR_OK;
+}
+
+static hx711_StatusTypeDef
+hx711_IntrDis_(hx711_HandleTypeDef dev)
+{
+	if (gpio_intr_disable(dev->ioDout) != ESP_OK)
+	{
+		return HX711_ERR_ISR;
+	}
+	return HX711_ERR_OK;
+}
+
 hx711_StatusTypeDef
 hx711_Ioctl(hx711_HandleTypeDef dev, hx711_IoctlTypeDef request, void* arg)
 {
@@ -309,6 +329,16 @@ hx711_Ioctl(hx711_HandleTypeDef dev, hx711_IoctlTypeDef request, void* arg)
 	case HX711_IOCTL_GET_MODE:
 	{
 		status = hx711_GetMode_(dev, (uint8_t*)arg);
+		break;
+	}
+	case HX711_IOCTL_INTR_EN:
+	{
+		status = hx711_IntrEn_(dev);
+		break;
+	}
+	case HX711_IOCTL_INTR_DIS:
+	{
+		status = hx711_IntrDis_(dev);
 		break;
 	}
 	default:

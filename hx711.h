@@ -112,6 +112,10 @@ typedef enum hx711_IoctlTypeDef
 
     /** Get HX711 channel/gain mode. Argument type: uint8_t*. */
 	HX711_IOCTL_GET_MODE = 4,
+
+    HX711_IOCTL_INTR_EN = 5,
+    
+    HX711_IOCTL_INTR_DIS = 6,
 	
 } hx711_IoctlTypeDef;
 
